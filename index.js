@@ -1,6 +1,9 @@
 import Player from "./Player.js";
 import Ball from "./Ball.js";
 import Queue from "./Queue.js";
+import { startGame, submitScore } from "./supabase.js";
+import { refreshLeaderboard } from "./leaderboard.js";
+import { initAuthOverlay } from "./auth-overlay.js";
 
 // gets each canvas and window
 const canvas = document.getElementById('game');
@@ -269,7 +272,8 @@ function handleMouseMove(event) {
 
 //click to drop ball
 function handleMouseClick() {
-  
+  if (gameState.gameOver) return; // no drops behind the Game Over popup
+
   const currentTime = Date.now();
   //add delay between each click
   if (currentTime - lastClickTime >= coolDownTime) {
@@ -325,7 +329,15 @@ function resetGameState() {
   ctx2.clearRect(0, 0, BALL_WINDOW_WIDTH, BALL_WINDOW_HEIGHT);
 
   updateHighScore();
- 
+
+  startGame(); // server-timed game for signed-in players
+}
+
+// submits the score once per game, then refreshes the leaderboard
+async function onGameOver() {
+  const result = await submitScore(gameState.score);
+  if (result?.error) console.warn("Score not saved", result.error);
+  refreshLeaderboard();
 }
 
 /**
@@ -350,10 +362,11 @@ function animate() {
       ball.draw(); // draws new ball
       ball.update();
 
-      if(checkIfGameOver(ball)) {
+      if (!gameState.gameOver && checkIfGameOver(ball)) {
         gameState.gameOver = true;
         openEndGamePopup();
-
+        onGameOver();
+        break;
       }
       
     }
@@ -369,6 +382,12 @@ function main() {
   initQueue(); // generate a new ball queue
   drawCanvas(); // draw the game board
   animate(); // animate the game
+  refreshLeaderboard(); // fill the Top 5 box
+  // game clock starts once the sign-in overlay is gone
+  initAuthOverlay(() => {
+    startGame();
+    refreshLeaderboard(); // highlight the player's own row after sign in
+  });
 }
 main();
 

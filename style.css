@@ -175,3 +175,116 @@ body{
 #close-popup:hover{
   opacity: 0.7;
 }
+
+/* ---------- Top 5 box (left column) ---------- */
+.lb-btn { margin: 32px auto 4px; }          /* same look as How to Play / Restart */
+
+.top5 {
+  width: 230px;
+  box-sizing: border-box;
+  border: 4px solid gold;                    /* same gold as the game canvas */
+  padding: 12px 12px 8px;
+  font-family: 'Arial';
+  color: white;
+  text-shadow: 2px 2px 4px #000000;
+}
+.top5-title { font-size: 24px; font-weight: bold; margin-bottom: 6px; }
+.top5-list { list-style: none; counter-reset: rank; text-align: left; }
+.top5-list li {
+  display: flex; gap: 8px; align-items: center;
+  padding: 6px 4px; font-size: 18px;
+  border-bottom: 1px solid rgba(255, 215, 0, 0.35);
+}
+.top5-list li:last-child { border-bottom: 0; }
+.top5-list li::before {
+  counter-increment: rank; content: counter(rank);
+  width: 18px; font-weight: bold; color: gold;
+}
+.top5-list .top5-empty::before { content: none; }
+.top5-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- Leaderboard popup (reuses .popup / .open-popup) ---------- */
+#leaderboard-popup {
+  padding: 36px 40px 84px;
+  box-sizing: border-box;
+  font-family: Arial, Helvetica, sans-serif;
+  color: black;
+  z-index: 10;
+}
+.lb-title { font-size: 56px; margin: 0; }
+.lb-sub { font-size: 18px; color: #333; margin: 8px 0 20px; }
+.lb-table { width: 100%; border-collapse: collapse; }
+.lb-table th { font-size: 14px; color: #555; text-align: left; padding: 9px 10px; border-bottom: 2px solid black; }
+.lb-table td { font-size: 20px; padding: 9px 10px; border-bottom: 1px solid #ddd; text-align: left; }
+.lb-table tr:last-child td { border-bottom: 0; }
+.lb-table .lb-rank { text-align: center; width: 16%; font-weight: bold; }
+.lb-table .lb-score { text-align: right; font-weight: bold; }
+.lb-table tr.me { background: #f2fff2; }
+.lb-dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid black; vertical-align: middle; }
+.lb-mine { margin-top: 18px; font-size: 18px; text-align: left; }
+
+.ok-btn {                                   /* same as #close-popup */
+  position: absolute; right: 10px; bottom: 10px;
+  width: 60px; height: 50px;
+  font-size: 16px; font-family: 'Arial'; font-weight: bold;
+  color: white; background-color: lime; border: none; cursor: pointer;
+}
+.ok-btn:hover { opacity: 0.7; }
+
+/* ---------- Sign-in overlay ---------- */
+.auth-overlay { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.auth-overlay.open { pointer-events: auto; }
+.auth-backdrop {
+  position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55);
+  opacity: 0; transition: opacity 0.4s;
+}
+.auth-overlay.open .auth-backdrop { opacity: 1; }
+
+.auth-card {
+  position: absolute; top: 60px; left: 50%;
+  width: 500px; max-width: calc(100vw - 32px); box-sizing: border-box;
+  max-height: calc(100vh - 80px); overflow-y: auto;
+  background: white; border: 0.3vh solid black;
+  padding: 36px 40px 40px; text-align: center;
+  font-family: Arial, Helvetica, sans-serif; color: black;
+  transform: translate(-50%, -130vh);         /* hidden above the screen */
+  transition: transform 0.5s ease;
+}
+.auth-overlay.open .auth-card { transform: translate(-50%, 0); }   /* slides down */
+
+.auth-card h1 { font-size: 52px; }
+.auth-sub { font-size: 18px; color: #333; margin: 8px 0 22px; }
+.auth-tabs { display: flex; margin-bottom: 20px; }
+.auth-tab {
+  flex: 1; min-height: 44px; font: bold 18px Arial; color: #555;
+  background: white; border: none; border-bottom: 3px solid #ccc; cursor: pointer;
+}
+.auth-tab.active { color: black; border-bottom-color: black; }
+.oauth-btn {
+  display: block; width: 100%; min-height: 48px; margin-bottom: 10px;
+  font: bold 17px Arial; background: white; color: black;
+  border: 2px solid black; cursor: pointer;
+}
+.auth-or { display: flex; align-items: center; gap: 12px; margin: 10px 0 4px; color: #555; font-size: 14px; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: #bbb; }
+.auth-field { display: block; text-align: left; font-size: 15px; font-weight: bold; margin-top: 12px; }
+.auth-field input {
+  display: block; width: 100%; box-sizing: border-box; margin-top: 6px;
+  height: 44px; font: 16px Arial; padding: 0 12px; border: 2px solid black;
+}
+.auth-error { color: #c00000; font-size: 14px; min-height: 18px; margin-top: 8px; text-align: left; }
+.auth-go {
+  width: 100%; min-height: 50px; margin-top: 10px;
+  font: bold 18px Arial; color: black; background: lime; border: none; cursor: pointer;
+}
+.auth-guest {
+  margin-top: 14px; min-height: 44px; font: bold 16px Arial;
+  background: none; border: none; text-decoration: underline; cursor: pointer;
+}
+.oauth-btn:hover, .auth-go:hover, .auth-guest:hover { opacity: 0.7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-card, .auth-backdrop { transition: none; }
+}
+.auth-card { user-select: text; -webkit-user-select: text; }
+.auth-field[hidden] { display: none; }

@@ -15,6 +15,14 @@
 
       <div class="high-score-txt">High Score:</div>
       <div id="high-score" class="hs-number-txt">0</div>
+
+      <button id="leaderboard-btn" class="side-btn lb-btn">Leaderboard</button>
+      <div class="top5">
+        <div class="top5-title">Top 5</div>
+        <ol id="top5-list" class="top5-list">
+          <li class="top5-empty">Loading…</li>
+        </ol>
+      </div>
     </div>
 
     <div class="mid-content">
@@ -42,10 +50,56 @@
 
     </div>
 
-    
+    <div class="popup" id="leaderboard-popup">
+      <h1 class="lb-title">Leaderboard</h1>
+      <div class="lb-sub">Top 10 players of all time</div>
+      <table class="lb-table">
+        <thead>
+          <tr><th class="lb-rank">Rank</th><th>Player</th><th class="lb-score">Score</th></tr>
+        </thead>
+        <tbody id="lb-rows"></tbody>
+      </table>
+      <div id="lb-mine" class="lb-mine"></div>
+      <button id="close-leaderboard" class="ok-btn">OK</button>
+    </div>
 
   </div>
-  
+
+  <div id="auth-overlay" class="auth-overlay">
+    <div class="auth-backdrop"></div>
+    <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+      <h1 id="auth-title">Welcome!</h1>
+      <div class="auth-sub">Sign in to put your scores on the leaderboard</div>
+
+      <div class="auth-tabs">
+        <button id="tab-signin" class="auth-tab active" type="button">Sign in</button>
+        <button id="tab-signup" class="auth-tab" type="button">Create account</button>
+      </div>
+
+      <button class="oauth-btn" data-provider="google" type="button">Continue with Google</button>
+      <button class="oauth-btn" data-provider="github" type="button">Continue with GitHub</button>
+
+      <div class="auth-or"><span>or</span></div>
+
+      <form id="auth-form">
+        <label class="auth-field" id="name-field" hidden>Player name
+          <input id="auth-name" type="text" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+"
+                 title="3-16 letters, numbers or _">
+        </label>
+        <label class="auth-field">Email
+          <input id="auth-email" type="email" required autocomplete="email">
+        </label>
+        <label class="auth-field">Password
+          <input id="auth-password" type="password" required minlength="6" autocomplete="current-password">
+        </label>
+        <div id="auth-error" class="auth-error" role="alert"></div>
+        <button id="auth-submit" type="submit" class="auth-go">Sign in</button>
+      </form>
+
+      <button id="guest-btn" class="auth-guest" type="button">Play as guest (scores stay on this device)</button>
+    </div>
+  </div>
+
   <script src="index.js" defer type="module"></script>
 </body>
 </html>
