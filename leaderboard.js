@@ -1,7 +1,7 @@
 // leaderboard.js
 import { fetchTopScores, fetchMyBest, getSession } from "./supabase.js";
 
-const DOTS = ["darkBlue", "red", "purple"];       // blueberry, cherry, grape for ranks 1-3
+const DOTS = ["#4a5fc1", "#e8505b", "#9b5fc0"];       // blueberry, cherry, grape for ranks 1-3
 const top5List = document.getElementById("top5-list");
 const rows = document.getElementById("lb-rows");
 const mine = document.getElementById("lb-mine");

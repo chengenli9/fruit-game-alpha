@@ -5,6 +5,7 @@ import { configured, startGame, submitScore } from "./supabase.js";
 import { refreshLeaderboard } from "./leaderboard.js";
 import { initAuthOverlay } from "./auth-overlay.js";
 import { initAccount, refreshAccount } from "./account.js";
+import { drawEffects, clearEffects } from "./effects.js";
 
 // gets each canvas and window
 const canvas = document.getElementById('game');
@@ -75,47 +76,47 @@ const balls = []; //Array of different balls
 
 export const ballType = {
   blueberry: {
-    color: "darkBlue",
+    color: "#4a5fc1",
     radius: 15,
     points: 100
   },
   cherry: {
-    color: "red",
+    color: "#e8505b",
     radius: 20,
     points: 20
   },
   grape: {
-    color: "purple",
+    color: "#9b5fc0",
     radius: 30,
     points: 30,
   },
   orange: {
-    color: "orange",
+    color: "#f5a145",
     radius: 50,
     points: 40,
   },
   peach: {
-    color: "Pink",
+    color: "#ffb3c1",
     radius: 70,
     points: 50
   },
   cantaloupe: {
-    color: "lime",
+    color: "#b5e06b",
     radius: 90,
     points: 60
   },
   watermelon: {
-    color: "green",
+    color: "#5fb36a",
     radius: 110,
     points: 70
   },
   durian: {
-    color: "yellow",
+    color: "#ffd84d",
     radius: 150,
     points: 80
   },
   jackfruit: {
-    color: "lightYellow",
+    color: "#fff1b8",
     radius: 200,
     points: 90
   }
@@ -143,21 +144,56 @@ function closeEndGamePopup() {
   endGamePopupDisplay.classList.remove("open-popup");
 }
 
+// the board's cozy wallpaper and the danger line, drawn once and reused every frame
+const boardBackground = document.createElement("canvas");
+boardBackground.width = GAME_WIDTH;
+boardBackground.height = GAME_HEIGHT;
+(function paintBoardBackground() {
+  const b = boardBackground.getContext("2d");
+  b.fillStyle = "#fff6e6"; // cream
+  b.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+  // soft wallpaper stripes
+  b.fillStyle = "#fdecd9";
+  for (let x = 0; x < GAME_WIDTH; x += 48) b.fillRect(x, 0, 24, GAME_HEIGHT);
+
+  // tiny pixel dots, offset every other row
+  b.fillStyle = "rgba(255, 158, 170, 0.35)";
+  for (let y = 24, row = 0; y < GAME_HEIGHT; y += 48, row++) {
+    for (let x = row % 2 ? 34 : 10; x < GAME_WIDTH; x += 48) b.fillRect(x, y, 4, 4);
+  }
+
+  // danger zone: a faint pink tint above a dashed line
+  b.fillStyle = "rgba(232, 80, 91, 0.08)";
+  b.fillRect(0, 0, GAME_WIDTH, LINE_HEIGHT);
+  b.setLineDash([12, 8]);
+  b.lineWidth = 3;
+  b.strokeStyle = "rgba(232, 80, 91, 0.75)";
+  b.beginPath();
+  b.moveTo(0, LINE_HEIGHT);
+  b.lineTo(GAME_WIDTH, LINE_HEIGHT);
+  b.stroke();
+})();
+
 // draws the game canvas
 function drawCanvas() {
-  canvas.width = GAME_WIDTH;
-  canvas.height = GAME_HEIGHT;
-  ctx1.fillStyle = "mintcream";
-  ctx1.fillRect(0, 0, canvas.width, canvas.height);
+  if (canvas.width !== GAME_WIDTH) canvas.width = GAME_WIDTH;
+  if (canvas.height !== GAME_HEIGHT) canvas.height = GAME_HEIGHT;
+  ctx1.drawImage(boardBackground, 0, 0);
+}
 
-  //draw the red line
+// dotted line showing where the fruit will fall
+function drawDropGuide() {
+  ctx1.save();
+  ctx1.setLineDash([2, 10]);
+  ctx1.lineCap = "round";
+  ctx1.lineWidth = 3;
+  ctx1.strokeStyle = "rgba(74, 48, 68, 0.22)";
   ctx1.beginPath();
-  ctx1.moveTo(0, LINE_HEIGHT);
-  ctx1.lineTo(600, LINE_HEIGHT);
-  ctx1.strokeStyle = "red";
-
-  // Draw the Path
+  ctx1.moveTo(player.centerX, player.centerY + player.radius + 8);
+  ctx1.lineTo(player.centerX, GAME_HEIGHT);
   ctx1.stroke();
+  ctx1.restore();
 }
 
 // updates the score 
@@ -325,6 +361,7 @@ function resetGameState() {
   updateScoreDisplay();
 
   balls.length = 0;
+  clearEffects();
 
   ctx1.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
   ctx2.clearRect(0, 0, BALL_WINDOW_WIDTH, BALL_WINDOW_HEIGHT);
@@ -356,7 +393,8 @@ function animate() {
 
   // if game is not over
   if (!gameState.gameOver) {
-    // draw the player
+    // draw the aim guide and the player
+    drawDropGuide();
     player.draw();
 
     for (let ball of balls) {
@@ -371,6 +409,8 @@ function animate() {
       }
       
     }
+
+    drawEffects(ctx1); // merge "+points" and confetti, on top of the fruits
   }
 
   ctx2.clearRect(0, 0, ballWindow.width, ballWindow.height);
