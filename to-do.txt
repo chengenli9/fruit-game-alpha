@@ -1,3 +1,0 @@
-1. add game over detection
-2. add game over screen
-3. reset button
