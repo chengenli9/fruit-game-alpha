@@ -102,15 +102,31 @@ export async function resendConfirmation(email) {
   });
 }
 
-// The signed-in player's name for the "Signed in as" line.
+// The signed-in player's profile. { data: null, error: null } means they are
+// signed in but haven't chosen a name yet; an error means we couldn't check.
 export async function fetchMyProfile() {
   const supabase = await clientPromise;
-  if (!supabase) return null;
+  if (!supabase) return OFFLINE;
   const session = await getSession();
-  if (!session) return null;
-  const { data } = await supabase.from("profiles")
+  if (!session) return { data: null, error: new Error("Not signed in.") };
+  return supabase.from("profiles")
     .select("player_name").eq("id", session.user.id).maybeSingle();
-  return data;
+}
+
+// Saves the name a Google/GitHub player chose. Returns { error, taken }.
+export async function createMyProfile(playerName) {
+  const supabase = await clientPromise;
+  if (!supabase) return OFFLINE;
+  const session = await getSession();
+  if (!session) return { error: new Error("You're signed out. Sign in again.") };
+  const { error } = await supabase.from("profiles")
+    .insert({ id: session.user.id, player_name: playerName });
+  if (error?.code === "23505") {                       // unique violation
+    // Already has a profile (e.g. named in another tab): nothing left to do.
+    const { data } = await fetchMyProfile();
+    return data ? { error: null } : { error, taken: true };
+  }
+  return { error };
 }
 
 // ---------- Scores ----------

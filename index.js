@@ -4,7 +4,7 @@ import Queue from "./Queue.js";
 import { configured, startGame, submitScore } from "./supabase.js";
 import { refreshLeaderboard } from "./leaderboard.js";
 import { initAuthOverlay } from "./auth-overlay.js";
-import { initAccount } from "./account.js";
+import { initAccount, refreshAccount } from "./account.js";
 
 // gets each canvas and window
 const canvas = document.getElementById('game');
@@ -384,10 +384,12 @@ function main() {
   drawCanvas(); // draw the game board
   animate(); // animate the game
   refreshLeaderboard(); // fill the Top 5 box
-  // game clock starts once the sign-in overlay is gone
+  // runs every time the sign-in overlay is finished with
   initAuthOverlay(() => {
-    startGame();
+    // the game clock starts now, unless a game is already being played
+    if (gameState.score === 0 && balls.length === 0) startGame();
     refreshLeaderboard(); // highlight the player's own row after sign in
+    if (configured) refreshAccount(); // show a newly chosen name
   });
   if (configured) initAccount(); // "Signed in as … / Sign out" line
 }

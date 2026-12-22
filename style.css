@@ -314,7 +314,7 @@ body{
 .auth-go:disabled { background: #cfcfcf; color: #555; cursor: not-allowed; opacity: 1; }
 
 /* ---------- Verify email screen ---------- */
-#auth-main[hidden], #auth-verify[hidden] { display: none; }
+#auth-main[hidden], #auth-verify[hidden], #auth-choose[hidden] { display: none; }
 .verify-icon { display: block; margin: 0 auto 8px; }
 .verify-title { font-size: 44px; }
 .verify-text { font-size: 18px; color: #222; margin: 16px 0 6px; line-height: 1.45; }

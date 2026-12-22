@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ball Game</title>
-  <link rel="icon" href="images/tabIcon.png">
+  <link rel="icon" href="images/face2.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -129,6 +129,21 @@
           Didn't get it? <button id="verify-resend" class="link-btn" type="button">Resend email</button>
         </p>
         <div id="verify-msg" class="name-msg" role="status"></div>
+      </div>
+
+      <div id="auth-choose" hidden>
+        <h1 id="choose-title" class="verify-title">Choose your player name</h1>
+        <div class="auth-sub">This is the name shown on the leaderboard</div>
+        <form id="choose-form">
+          <label class="auth-field">Player name
+            <input id="choose-name" type="text" required minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+"
+                   autocomplete="nickname" aria-describedby="choose-msg">
+          </label>
+          <div id="choose-msg" class="name-msg" role="status">3 to 16 letters, numbers or _</div>
+          <div id="choose-error" class="auth-error" role="alert"></div>
+          <button id="choose-submit" type="submit" class="auth-go" disabled>Save name</button>
+        </form>
+        <button id="choose-signout" class="auth-guest" type="button">Sign out</button>
       </div>
     </div>
   </div>

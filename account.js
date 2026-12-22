@@ -16,8 +16,8 @@ export async function refreshAccount() {
   signedInEl.hidden = !session;
   guestEl.hidden = !!session;
   if (session) {
-    const profile = await fetchMyProfile();
-    nameEl.textContent = profile?.player_name ?? session.user.email ?? "Player"; // textContent: names are player input
+    const { data: profile } = await fetchMyProfile();
+    nameEl.textContent = profile?.player_name ?? "Player"; // textContent: names are player input
   }
 }
 
