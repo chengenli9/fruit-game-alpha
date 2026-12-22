@@ -1,11 +1,11 @@
 // effects.js
 // Merge effects: the score floats up from where two fruits merged,
-// with a small ring and a burst of pixel confetti.
+// with a small ring and a burst of round juice splats.
 import { OUTLINE, reduceMotion } from "./fruitArt.js";
 
 const FONT = "'Fredoka', 'Trebuchet MS', sans-serif";
 const CREAM = "#fffaf2";
-const GRAVITY = 0.0006;                 // px per ms², for the confetti
+const GRAVITY = 0.0006;                 // px per ms², for the splats
 
 const effects = [];
 
@@ -27,17 +27,17 @@ export function spawnMergeEffect(x, y, points, color, radius) {
 
   effects.push({ kind: "ring", x, y, r: radius, color, born, life: 340 });
 
-  const count = 10;
+  const count = 12;
   for (let i = 0; i < count; i++) {
     const angle = (i / count) * Math.PI * 2 + Math.random() * 0.5;
     const speed = 0.12 + Math.random() * 0.14;           // px per ms
     effects.push({
-      kind: "pixel",
+      kind: "splat",
       x: x + Math.cos(angle) * radius * 0.7,
       y: y + Math.sin(angle) * radius * 0.7,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed - 0.08,                // a little upward kick
-      size: Math.random() < 0.5 ? 6 : 8,
+      size: 10 + Math.random() * 8,                      // 10 to 18 px across
       color: i % 3 === 0 ? CREAM : color,
       born,
       life: 450 + Math.random() * 250,
@@ -56,10 +56,10 @@ export function drawEffects(ctx) {
     if (now - effects[i].born >= effects[i].life) effects.splice(i, 1);
   }
 
-  for (const e of effects) {             // confetti and rings under the text
+  for (const e of effects) {             // splats and rings under the text
     const ms = now - e.born;
     const t = ms / e.life;
-    if (e.kind === "pixel") drawPixel(ctx, e, ms, t);
+    if (e.kind === "splat") drawSplat(ctx, e, ms, t);
     else if (e.kind === "ring") drawRing(ctx, e, t);
   }
   for (const e of effects) {
@@ -67,16 +67,26 @@ export function drawEffects(ctx) {
   }
 }
 
-function drawPixel(ctx, e, ms, t) {
-  const size = Math.max(2, Math.round(e.size * (1 - t * 0.5)));
-  const x = Math.round(e.x + e.vx * ms);
-  const y = Math.round(e.y + e.vy * ms + 0.5 * GRAVITY * ms * ms);
+function drawSplat(ctx, e, ms, t) {
+  const vy = e.vy + GRAVITY * ms;                      // current fall speed
+  const x = e.x + e.vx * ms;
+  const y = e.y + e.vy * ms + 0.5 * GRAVITY * ms * ms;
+  const r = Math.max(2, (e.size / 2) * (1 - t * 0.45));
+  // droplets stretch a little along their path while they're fast
+  const speed = Math.hypot(e.vx, vy);
+  const stretch = 1 + Math.min(0.6, speed * 2) * (1 - t);
+
   ctx.save();
   ctx.globalAlpha = 1 - t * t;
-  ctx.fillStyle = OUTLINE;               // 1px cocoa edge keeps light pixels visible
-  ctx.fillRect(x - 1, y - 1, size + 2, size + 2);
+  ctx.translate(x, y);
+  ctx.rotate(Math.atan2(vy, e.vx));
+  ctx.beginPath();
+  ctx.ellipse(0, 0, r * stretch, r, 0, 0, Math.PI * 2);
   ctx.fillStyle = e.color;
-  ctx.fillRect(x, y, size, size);
+  ctx.fill();
+  ctx.lineWidth = 2;                                  // cocoa edge keeps light splats visible
+  ctx.strokeStyle = OUTLINE;
+  ctx.stroke();
   ctx.restore();
 }
 

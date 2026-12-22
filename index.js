@@ -410,7 +410,7 @@ function animate() {
       
     }
 
-    drawEffects(ctx1); // merge "+points" and confetti, on top of the fruits
+    drawEffects(ctx1); // merge "+points" and splats, on top of the fruits
   }
 
   ctx2.clearRect(0, 0, ballWindow.width, ballWindow.height);
