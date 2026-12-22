@@ -1,6 +1,8 @@
 import { ballType } from "./index.js";
 import { gameState } from "./index.js";
 import { updateScoreDisplay } from "./index.js";
+import { drawFruit, reduceMotion } from "./fruitArt.js";
+import { spawnMergeEffect } from "./effects.js";
 
 /**
  * @Class
@@ -40,32 +42,26 @@ export default class Ball {
       y: 5,
     }
 
-    //image for each ball
-    this.ballImage = new Image();
-    this.ballImage.src = 'images/face2.png';
-    this.image = this.ballImage;
+    // set for fruits made by a merge, so they pop in (drawing only, not physics)
+    this.bornAt = null;
 
 
   }
 
   //method to draw the ball
   draw() {
-    this.ctx.save();
-    this.ctx.translate(this.centerX, this.centerY);
-    this.ctx.rotate(this.rotationAngle);
+    drawFruit(this.ctx, this.centerX, this.centerY, this.radius, this.color,
+              this.rotationAngle, this.popScale());
+  }
 
-    //draws the ball
-    this.ctx.beginPath();
-    this.ctx.arc(0, 0, this.radius, 0, 2 * Math.PI, false);
-    this.ctx.fillStyle = this.color;
-    this.ctx.fill();
-
-    this.ctx.lineWidth = 2;  
-    this.ctx.strokeStyle = "black";
-    this.ctx.stroke();
-    this.ctx.drawImage(this.image, -this.radius,  -this.radius * 1.2, this.radius * 2, this.radius * 2);
-
-    this.ctx.restore();
+  // grows from 50% to 100% with a little overshoot just after a merge
+  popScale() {
+    if (this.bornAt === null || reduceMotion) return 1;
+    const t = (performance.now() - this.bornAt) / 240;
+    if (t >= 1) { this.bornAt = null; return 1; }
+    const c = 1.70158; // ease-out-back
+    const e = 1 + (c + 1) * (t - 1) ** 3 + c * (t - 1) ** 2;
+    return 0.5 + 0.5 * e;
   }
 
   //method updates the ball's position and checks for collisions 
@@ -234,8 +230,13 @@ export default class Ball {
     //create the new ball
     const newBall = new Ball(this.ctx, mpX, mpY, nextBall.radius, nextBall.color, this.balls);
 
+    newBall.bornAt = performance.now();
+
     //adds the newBall to the balls array
     this.balls.push(newBall);
+
+    // "+points" floats up from where the fruits merged
+    spawnMergeEffect(mpX, mpY, nextBall.points, nextBall.color, nextBall.radius);
 
     //increase the score based on the type's points
     gameState.score += nextBall.points;
