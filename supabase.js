@@ -76,9 +76,41 @@ export async function signUpWithEmail(email, password, playerName) {
   });
 }
 
+// Signs out this browser only. Use scope "global" to sign out every device.
 export async function signOut() {
   const supabase = await clientPromise;
-  if (supabase) await supabase.auth.signOut();
+  if (!supabase) return OFFLINE;
+  return supabase.auth.signOut({ scope: "local" });
+}
+
+// Is this player name free? Returns true, false, or null when we couldn't check.
+export async function isNameAvailable(name) {
+  const supabase = await clientPromise;
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("is_name_available", { name });
+  return error ? null : data;
+}
+
+// Send the "confirm your email" link again.
+export async function resendConfirmation(email) {
+  const supabase = await clientPromise;
+  if (!supabase) return OFFLINE;
+  return supabase.auth.resend({
+    type: "signup",
+    email,
+    options: { emailRedirectTo: REDIRECT },
+  });
+}
+
+// The signed-in player's name for the "Signed in as" line.
+export async function fetchMyProfile() {
+  const supabase = await clientPromise;
+  if (!supabase) return null;
+  const session = await getSession();
+  if (!session) return null;
+  const { data } = await supabase.from("profiles")
+    .select("player_name").eq("id", session.user.id).maybeSingle();
+  return data;
 }
 
 // ---------- Scores ----------

@@ -288,3 +288,40 @@ body{
 }
 .auth-card { user-select: text; -webkit-user-select: text; }
 .auth-field[hidden] { display: none; }
+
+/* ---------- Account line (left column) ---------- */
+.account-box {
+  margin-top: 28px;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  font-family: 'Arial'; text-align: center;
+}
+.account-box[hidden], .account-box [hidden] { display: none; }
+.account-label { font-size: 16px; color: #dddddd; }
+.account-name {
+  font-size: 22px; font-weight: bold; color: gold;
+  text-shadow: 2px 2px 4px #000000;
+  max-width: 230px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.account-btn { font-size: 20px; margin: 2px auto 0; min-height: 44px; }
+
+/* ---------- Player name check ---------- */
+.name-msg { font-size: 14px; margin-top: 6px; text-align: left; color: #444; }
+.name-msg[hidden] { display: none; }
+.name-msg.bad  { color: #c00000; }
+.name-msg.good { color: #0a7a0a; }
+.auth-field input.bad  { border-color: #c00000; background: #fff5f5; }
+.auth-field input.good { border-color: #0a7a0a; }
+.auth-go:disabled { background: #cfcfcf; color: #555; cursor: not-allowed; opacity: 1; }
+
+/* ---------- Verify email screen ---------- */
+#auth-main[hidden], #auth-verify[hidden] { display: none; }
+.verify-icon { display: block; margin: 0 auto 8px; }
+.verify-title { font-size: 44px; }
+.verify-text { font-size: 18px; color: #222; margin: 16px 0 6px; line-height: 1.45; }
+.verify-hint { font-size: 15px; color: #444; margin-bottom: 24px; }
+.verify-resend { margin-top: 10px; font-size: 15px; color: #333; }
+.link-btn {
+  font: bold 15px Arial; background: none; border: none; color: black;
+  text-decoration: underline; cursor: pointer; min-height: 44px;
+}
+.link-btn:disabled { color: #777; cursor: default; }

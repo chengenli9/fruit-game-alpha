@@ -23,6 +23,18 @@
           <li class="top5-empty">Loading…</li>
         </ol>
       </div>
+
+      <div id="account-box" class="account-box" hidden>
+        <div id="account-signed-in" hidden>
+          <div class="account-label">Signed in as</div>
+          <div id="account-name" class="account-name"></div>
+          <button id="sign-out-btn" class="side-btn account-btn" type="button">Sign out</button>
+        </div>
+        <div id="account-guest" hidden>
+          <div class="account-label">Playing as guest</div>
+          <button id="sign-in-btn" class="side-btn account-btn" type="button">Sign in</button>
+        </div>
+      </div>
     </div>
 
     <div class="mid-content">
@@ -68,35 +80,56 @@
   <div id="auth-overlay" class="auth-overlay">
     <div class="auth-backdrop"></div>
     <div class="auth-card" role="dialog" aria-modal="true" aria-labelledby="auth-title">
-      <h1 id="auth-title">Welcome!</h1>
-      <div class="auth-sub">Sign in to put your scores on the leaderboard</div>
+      <div id="auth-main">
+        <h1 id="auth-title">Welcome!</h1>
+        <div class="auth-sub">Sign in to put your scores on the leaderboard</div>
 
-      <div class="auth-tabs">
-        <button id="tab-signin" class="auth-tab active" type="button">Sign in</button>
-        <button id="tab-signup" class="auth-tab" type="button">Create account</button>
+        <div class="auth-tabs">
+          <button id="tab-signin" class="auth-tab active" type="button">Sign in</button>
+          <button id="tab-signup" class="auth-tab" type="button">Create account</button>
+        </div>
+
+        <button class="oauth-btn" data-provider="google" type="button">Continue with Google</button>
+        <button class="oauth-btn" data-provider="github" type="button">Continue with GitHub</button>
+
+        <div class="auth-or"><span>or</span></div>
+
+        <form id="auth-form">
+          <label class="auth-field" id="name-field" hidden>Player name
+            <input id="auth-name" type="text" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+"
+                   autocomplete="nickname" aria-describedby="name-msg">
+          </label>
+          <div id="name-msg" class="name-msg" role="status" hidden>3 to 16 letters, numbers or _</div>
+          <label class="auth-field">Email
+            <input id="auth-email" type="email" required autocomplete="email">
+          </label>
+          <label class="auth-field">Password
+            <input id="auth-password" type="password" required minlength="6" autocomplete="current-password">
+          </label>
+          <div id="auth-error" class="auth-error" role="alert"></div>
+          <button id="auth-submit" type="submit" class="auth-go">Sign in</button>
+        </form>
+
+        <button id="guest-btn" class="auth-guest" type="button">Play as guest (scores stay on this device)</button>
       </div>
 
-      <button class="oauth-btn" data-provider="google" type="button">Continue with Google</button>
-      <button class="oauth-btn" data-provider="github" type="button">Continue with GitHub</button>
-
-      <div class="auth-or"><span>or</span></div>
-
-      <form id="auth-form">
-        <label class="auth-field" id="name-field" hidden>Player name
-          <input id="auth-name" type="text" minlength="3" maxlength="16" pattern="[A-Za-z0-9_]+"
-                 title="3-16 letters, numbers or _">
-        </label>
-        <label class="auth-field">Email
-          <input id="auth-email" type="email" required autocomplete="email">
-        </label>
-        <label class="auth-field">Password
-          <input id="auth-password" type="password" required minlength="6" autocomplete="current-password">
-        </label>
-        <div id="auth-error" class="auth-error" role="alert"></div>
-        <button id="auth-submit" type="submit" class="auth-go">Sign in</button>
-      </form>
-
-      <button id="guest-btn" class="auth-guest" type="button">Play as guest (scores stay on this device)</button>
+      <div id="auth-verify" hidden>
+        <svg class="verify-icon" aria-hidden="true" width="84" height="84" viewBox="0 0 24 24"
+             fill="none" stroke="black" stroke-width="1.6" stroke-linejoin="round">
+          <rect x="2.5" y="5" width="19" height="14" rx="1"/><path d="M3 6l9 7 9-7"/>
+        </svg>
+        <h1 id="verify-title" class="verify-title">Verify your email</h1>
+        <p class="verify-text">
+          We sent a link to <b id="verify-email"></b>.<br>
+          Open it to verify your account, then come back and sign in.
+        </p>
+        <p class="verify-hint">Can't find it? Check your spam folder.</p>
+        <button id="verify-back" class="auth-go" type="button">Back to sign in</button>
+        <p class="verify-resend">
+          Didn't get it? <button id="verify-resend" class="link-btn" type="button">Resend email</button>
+        </p>
+        <div id="verify-msg" class="name-msg" role="status"></div>
+      </div>
     </div>
   </div>
 

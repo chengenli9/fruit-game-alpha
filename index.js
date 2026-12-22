@@ -1,9 +1,10 @@
 import Player from "./Player.js";
 import Ball from "./Ball.js";
 import Queue from "./Queue.js";
-import { startGame, submitScore } from "./supabase.js";
+import { configured, startGame, submitScore } from "./supabase.js";
 import { refreshLeaderboard } from "./leaderboard.js";
 import { initAuthOverlay } from "./auth-overlay.js";
+import { initAccount } from "./account.js";
 
 // gets each canvas and window
 const canvas = document.getElementById('game');
@@ -388,6 +389,7 @@ function main() {
     startGame();
     refreshLeaderboard(); // highlight the player's own row after sign in
   });
+  if (configured) initAccount(); // "Signed in as … / Sign out" line
 }
 main();
 
