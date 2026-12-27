@@ -130,3 +130,37 @@ function drawScore(ctx, e, ms, t) {
   ctx.fillText(e.text, 0, 0);
   ctx.restore();
 }
+
+const DANGER_RED = "#e8505b";
+
+/**
+ * Draws the game-over countdown ("3", "2", "1") centered at (x, y).
+ * Each number pops in when it changes.
+ * @param {number} remaining milliseconds left before the game ends
+ */
+export function drawCountdown(ctx, x, y, remaining) {
+  const seconds = Math.max(1, Math.ceil(remaining / 1000));
+  const intoSecond = 1000 - (remaining - (seconds - 1) * 1000); // ms since this number appeared
+  const pop = reduceMotion ? 1 : intoSecond < 150 ? 1.4 - (intoSecond / 150) * 0.4 : 1;
+  const text = `${seconds}`;
+
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(pop, pop);
+  ctx.font = `700 48px ${FONT}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+
+  // same style as the "+points": hard shadow, cocoa outline, colored inner outline, cream fill
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = OUTLINE;
+  ctx.strokeText(text, 0, 4);
+  ctx.strokeText(text, 0, 0);
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = DANGER_RED;
+  ctx.strokeText(text, 0, 0);
+  ctx.fillStyle = CREAM;
+  ctx.fillText(text, 0, 0);
+  ctx.restore();
+}

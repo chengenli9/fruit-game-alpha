@@ -1,6 +1,7 @@
 import { ballType } from "./index.js";
 import { gameState } from "./index.js";
 import { updateScoreDisplay } from "./index.js";
+import { GAME_OVER_TIME, LINE_GRACE_TIME } from "./index.js";
 import { drawFruit, reduceMotion } from "./fruitArt.js";
 import { spawnMergeEffect } from "./effects.js";
 
@@ -50,8 +51,24 @@ export default class Ball {
 
   //method to draw the ball
   draw() {
+    this.ctx.save();
+    this.ctx.globalAlpha = this.dangerAlpha();
     drawFruit(this.ctx, this.centerX, this.centerY, this.radius, this.color,
               this.rotationAngle, this.popScale());
+    this.ctx.restore();
+  }
+
+  // while touching the red line, the fruit blinks between solid and see-through,
+  // blinking faster as the game-over countdown runs out
+  dangerAlpha() {
+    if (!this.crossedLineTime) return 1;
+    const elapsed = Date.now() - this.crossedLineTime - LINE_GRACE_TIME;
+    if (elapsed < 0) return 1; // no warning during the grace period
+    if (reduceMotion) return 0.5; // steady see-through instead of blinking
+    const t = Math.min(1, elapsed / GAME_OVER_TIME);
+    const period = 500 - 340 * t; // 500ms per blink down to 160ms
+    const wave = (Math.cos((elapsed / period) * Math.PI * 2) + 1) / 2; // 1 → 0 → 1
+    return 0.25 + 0.75 * wave;
   }
 
   // grows from 50% to 100% with a little overshoot just after a merge
