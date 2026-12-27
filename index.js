@@ -5,7 +5,7 @@ import { configured, startGame, submitScore } from "./supabase.js";
 import { refreshLeaderboard } from "./leaderboard.js";
 import { initAuthOverlay } from "./auth-overlay.js";
 import { initAccount, refreshAccount } from "./account.js";
-import { drawEffects, clearEffects } from "./effects.js";
+import { drawEffects, clearEffects, drawCountdown } from "./effects.js";
 
 // gets each canvas and window
 const canvas = document.getElementById('game');
@@ -48,6 +48,11 @@ const BALL_WINDOW_HEIGHT = 200;
 
 //position of the red line
 const LINE_HEIGHT = 100;
+
+// a fruit may touch the red line for LINE_GRACE_TIME (ms) with no warning;
+// after that it flashes and a GAME_OVER_TIME (ms) countdown runs before the game ends
+export const LINE_GRACE_TIME = 500;
+export const GAME_OVER_TIME = 3000;
 
 let ballRadius = 20;
 let ballColor;
@@ -345,13 +350,30 @@ function checkIfGameOver(ball) {
   if (ball.hasCrossedLine(LINE_HEIGHT)) {
     if (!ball.crossedLineTime) {
       ball.crossedLineTime = Date.now();
-    } else if (Date.now() - ball.crossedLineTime > 2000) {  
+    } else if (Date.now() - ball.crossedLineTime > LINE_GRACE_TIME + GAME_OVER_TIME) {  
       return true;  
     }  
   } else {  
     ball.crossedLineTime = null;  
   }  
   return false;  
+}
+
+// shows "3, 2, 1" in the top section for the fruit that has been touching the red line the longest
+function drawDangerCountdown() {
+  let urgent = null;
+  for (const ball of balls) {
+    if (ball.crossedLineTime && (!urgent || ball.crossedLineTime < urgent.crossedLineTime)) {
+      urgent = ball;
+    }
+  }
+  if (!urgent) return;
+
+  const countdownElapsed = Date.now() - urgent.crossedLineTime - LINE_GRACE_TIME;
+  if (countdownElapsed < 0) return; // still in the one-second grace period
+
+  const remaining = Math.max(0, GAME_OVER_TIME - countdownElapsed);
+  drawCountdown(ctx1, GAME_WIDTH / 2, LINE_HEIGHT / 2, remaining); // middle of the top section
 }
 
 // clears canvas and restarts the gameState
@@ -411,6 +433,8 @@ function animate() {
     }
 
     drawEffects(ctx1); // merge "+points" and splats, on top of the fruits
+
+    if (!gameState.gameOver) drawDangerCountdown();
   }
 
   ctx2.clearRect(0, 0, ballWindow.width, ballWindow.height);
@@ -427,11 +451,19 @@ function main() {
   // runs every time the sign-in overlay is finished with
   initAuthOverlay(() => {
     // the game clock starts now, unless a game is already being played
-    if (gameState.score === 0 && balls.length === 0) startGame();
+    if (gameState.score === 0 && balls.length === 0) {
+      startGame();
+    }
+    
     refreshLeaderboard(); // highlight the player's own row after sign in
-    if (configured) refreshAccount(); // show a newly chosen name
+    
+    if (configured) {
+      refreshAccount(); // show a newly chosen name
+    }
   });
-  if (configured) initAccount(); // "Signed in as … / Sign out" line
+  if (configured) {
+    initAccount(); // "Signed in as … / Sign out" line
+  }
 }
 main();
 
